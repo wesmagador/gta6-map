@@ -31,6 +31,8 @@ struct OverlaySharedState {
     std::atomic<float> playerZ{0.0f};
     std::atomic<int> activeBlipCount{0};
     std::atomic<uint32_t> desiredFilterVersion{0};
+    std::atomic<uint32_t> appliedFilterVersion{0};
+    std::atomic<bool> inVehicle{false};
 
     // Pedido para focar o mapa em um marcador clicado/selecionado
     std::atomic<bool> focusPending{false};

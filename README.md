@@ -6,7 +6,8 @@ Plugin `.asi` para GTA VI (via ViceHook / VODKA / larp) que adiciona uma barra l
 
 - **Banco de dados completo do GTAVIMap** (`ViceMapData.bin`): mais de 17.200 marcadores em PT-BR organizados em 6 seções (`LOCAIS`, `ROUBOS`, `COLEÇÕES`, `ATIVIDADES`, `EASTER EGGS`, `VEÍCULOS`).
 - **Interface fiel ao mapa interativo**: barra lateral à esquerda com botões `Mostrar todos` / `Ocultar todos`, barra de pesquisa em tempo real (insensível a acentos), acordeão expansível, subcategorias e lista de pontos por distância.
-- **Anti-conflito inteligente com o `ViceRadio.asi`**: com `require_map_open=1` (padrão), `F6` abre o **ViceMap** quando o mapa/pause está aberto, e continua abrindo a rádio quando você está dirigindo com o mapa fechado.
+- **Anti-conflito inteligente com o `ViceRadio.asi`**: com `require_map_open=1` e `allow_on_foot=1` (padrão), `F6` abre o **ViceMap** no **Mapa/Pause** ou **a pé**, e continua abrindo a rádio quando você está dirigindo com o mapa fechado.
+- **Sincronização do Mapa de Pausa**: o GTA VI pausa a thread de scripts enquanto a tela de Mapa está aberta — se você alterar filtros dentro do Mapa, aparecerá o aviso `PENDENTE: Feche o Mapa (R/Esc) e reabra para aplicar!`. Ao apertar **`F6` a pé** (fora de veículos), os filtros aplicam **ao vivo na hora** sem precisar fechar o mapa.
 - **Priorização por proximidade**: mantém até `max_blips` (padrão `120`) blips ativos no mapa do jogo, sempre priorizando marcadores fixados e os pontos mais próximos do jogador.
 - **Zero conflito com mouse e mapa do jogo**: a barra lateral ignora cliques do mouse por padrão (`mouse_control=0`) e usa teclas dedicadas (Numpad / `I-J-K-L-O-U`) para não interferir na navegação do mapa nem do cursor.
 - **Persistência automática**: seleções e configurações ficam salvas em `ViceMap.ini`.

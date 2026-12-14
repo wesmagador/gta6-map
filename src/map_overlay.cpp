@@ -541,6 +541,23 @@ void renderOverlay(OverlayUiState& ui) {
             curY += sh + 8.0f;
         }
 
+        ULONGLONG drawNowMs = GetTickCount64();
+        bool pendingSync = (ui.shared->desiredFilterVersion.load() != ui.shared->appliedFilterVersion.load());
+        bool scriptPaused = (drawNowMs - ui.shared->lastScriptTickMs.load() > 350);
+        if (pendingSync && scriptPaused) {
+            float warnH = 34.0f;
+            float ww = W - padX * 2.0f;
+            Gdiplus::SolidBrush warnBg(Gdiplus::Color(240, 128, 72, 14));
+            Gdiplus::Pen warnPen(Gdiplus::Color(255, 250, 204, 21), 1.2f);
+            Gdiplus::SolidBrush warnTxt(Gdiplus::Color(255, 255, 245, 205));
+            fillRoundRect(g, padX, curY, ww, warnH, 5.0f, warnBg);
+            drawRoundRect(g, padX, curY, ww, warnH, 5.0f, warnPen);
+            g.DrawString(L"PENDENTE: Feche o Mapa (R/Esc) e reabra para aplicar!", -1, &fontSmall,
+                         Gdiplus::RectF(padX + 6.0f, curY, ww - 12.0f, warnH),
+                         &sfCenter, &warnTxt);
+            curY += warnH + 6.0f;
+        }
+
         // Snapshot dos dados filtrados
         uint32_t totalSelected = 0;
         uint32_t totalAllMarkers = 0;
@@ -946,12 +963,18 @@ void renderOverlay(OverlayUiState& ui) {
             g.DrawLine(&fpen, 0.0f, fy, float(W - 1), fy);
 
             char l1[128]{};
-            std::snprintf(l1, sizeof(l1), "No mapa: %d/%d  |  Filtrados: %u / %u",
-                          activeBlips, maxBlips, totalSelected, totalAllMarkers);
+            if (pendingSync && scriptPaused) {
+                std::snprintf(l1, sizeof(l1), "Pendente (feche/reabra o Mapa) | Filtrados: %u",
+                              totalSelected);
+            } else {
+                std::snprintf(l1, sizeof(l1), "No mapa: %d/%d (OK) | Filtrados: %u / %u",
+                              activeBlips, maxBlips, totalSelected, totalAllMarkers);
+            }
             std::wstring wl1 = utf8ToWide(l1);
+            Gdiplus::SolidBrush warnFootBr(Gdiplus::Color(255, 250, 204, 21));
             g.DrawString(wl1.c_str(), -1, &fontSmall,
                          Gdiplus::RectF(10.0f, fy + 5.0f, float(W - 20), 17.0f),
-                         &sfLeft, &softBr);
+                         &sfLeft, (pendingSync && scriptPaused) ? &warnFootBr : &softBr);
             g.DrawString(L"Num8/2 (I/K): Mover | Num5 (O): Ativar | Num6/4 (L/J): Abrir/Voltar", -1, &fontSmall,
                          Gdiplus::RectF(10.0f, fy + 24.0f, float(W - 20), 17.0f),
                          &sfLeft, &dimBr);
@@ -1086,7 +1109,8 @@ void handleKeyPressAction(OverlayUiState& ui, int vk) {
             ui.dirty = true;
             return;
         }
-        bool canOpen = !ui.shared->cfg.requireMapOpen || isPaused;
+        bool allowOnFoot = ui.shared->cfg.allowOnFoot && !ui.shared->inVehicle.load();
+        bool canOpen = !ui.shared->cfg.requireMapOpen || isPaused || allowOnFoot;
         if (canOpen) {
             ui.wasPausedWhenOpened = isPaused;
             ui.shared->menuOpen.store(true);

@@ -112,6 +112,7 @@ int main() {
         cfg.requireMapOpen = false;
         cfg.autoCloseOnUnpause = false;
         cfg.mouseControl = true;
+        cfg.allowOnFoot = false;
 
         std::string tmpIni = "build/_test_vicemap.ini";
         REQUIRE(db.saveSettingsAndFilters(tmpIni, cfg));
@@ -125,6 +126,7 @@ int main() {
         REQUIRE(!cfg2.requireMapOpen);
         REQUIRE(!cfg2.autoCloseOnUnpause);
         REQUIRE(cfg2.mouseControl);
+        REQUIRE(!cfg2.allowOnFoot);
         REQUIRE(db2.catEnabled[1] == 1);
         REQUIRE(db2.catEnabled[5] == 1);
         REQUIRE(db2.catEnabled[0] == 0);

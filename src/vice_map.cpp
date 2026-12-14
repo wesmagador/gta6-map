@@ -43,7 +43,9 @@ float g_lastTargetPx = 0.0f;
 float g_lastTargetPy = 0.0f;
 bool g_hasComputedOnce = false;
 bool g_dataLoaded = false;
+bool g_initialSyncDone = false;
 int g_diagRemainingForBatch = 0;
+int g_diagRemoveRemaining = 0;
 
 void writeLog(const char* fmt, ...) {
     if (g_logPath.empty()) return;
@@ -81,17 +83,18 @@ void removeAllActiveBlips() {
     g_shared.activeBlipCount.store(0);
 }
 
-void syncBlipsStep(float px, float py) {
+void syncBlipsStep(float px, float py, bool allowToast) {
     if (!g_dataLoaded) return;
 
     uint32_t curVer = g_shared.desiredFilterVersion.load();
-    bool needRecompute = !g_hasComputedOnce || (curVer != g_appliedFilterVer);
+    bool filterChanged = !g_hasComputedOnce || (curVer != g_appliedFilterVer);
+    bool needRecompute = filterChanged;
 
     float dx = px - g_lastTargetPx;
     float dy = py - g_lastTargetPy;
     float movedSq = dx * dx + dy * dy;
 
-    float blipScale = 1.0f;
+    float blipScale = 1.35f;
     int maxBlips = 120;
     int pinnedIdx = -1;
     uint32_t totalSel = 0;
@@ -110,6 +113,7 @@ void syncBlipsStep(float px, float py) {
             nextTargets = g_shared.db.computeActiveBlipSet(px, py, static_cast<size_t>(maxBlips));
             if (curVer != g_appliedFilterVer) {
                 g_diagRemainingForBatch = 5;
+                g_diagRemoveRemaining = 2;
             }
             g_appliedFilterVer = curVer;
             g_lastTargetPx = px;
@@ -126,15 +130,25 @@ void syncBlipsStep(float px, float py) {
         }
     }
 
-    // Aplicar remocoes e adicoes em lotes suaves (ate 32 operacoes por tick)
+    // Aplicar remocoes e adicoes rapidamente (ate 256 operacoes por tick)
     int ops = 0;
-    const int maxOpsPerTick = 32;
+    const int maxOpsPerTick = 256;
+    bool hitLimit = false;
 
-    for (auto it = g_activeBlips.begin(); it != g_activeBlips.end() && ops < maxOpsPerTick;) {
+    for (auto it = g_activeBlips.begin(); it != g_activeBlips.end();) {
         if (g_desiredSet.find(it->first) == g_desiredSet.end()) {
+            if (ops >= maxOpsPerTick) {
+                hitLimit = true;
+                break;
+            }
             int h = it->second;
             if (h != 0 && HUD::DOES_BLIP_EXIST(h)) {
                 HUD::REMOVE_BLIP(reinterpret_cast<Any>(&h));
+                if (g_diagRemoveRemaining > 0) {
+                    --g_diagRemoveRemaining;
+                    BOOL still = (h != 0) ? HUD::DOES_BLIP_EXIST(h) : FALSE;
+                    writeLog("diag remove blip=%d afterHandle=%d stillExists=%d", it->second, h, static_cast<int>(still));
+                }
             }
             it = g_activeBlips.erase(it);
             ++ops;
@@ -143,12 +157,15 @@ void syncBlipsStep(float px, float py) {
         }
     }
 
-    if (ops < maxOpsPerTick && !g_desiredSet.empty()) {
+    if (!hitLimit && !g_desiredSet.empty()) {
         std::lock_guard<std::mutex> lock(g_shared.mu);
         const auto& db = g_shared.db;
         for (int mi : g_desiredSet) {
-            if (ops >= maxOpsPerTick) break;
             if (g_activeBlips.find(mi) != g_activeBlips.end()) continue;
+            if (ops >= maxOpsPerTick) {
+                hitLimit = true;
+                break;
+            }
             if (mi < 0 || mi >= static_cast<int>(db.markers.size())) continue;
 
             const auto& m = db.markers[mi];
@@ -177,7 +194,22 @@ void syncBlipsStep(float px, float py) {
         }
     }
 
-    g_shared.activeBlipCount.store(static_cast<int>(g_activeBlips.size()));
+    int activeCount = static_cast<int>(g_activeBlips.size());
+    g_shared.activeBlipCount.store(activeCount);
+
+    if (!hitLimit && g_shared.appliedFilterVersion.load() != g_appliedFilterVer) {
+        g_shared.appliedFilterVersion.store(g_appliedFilterVer);
+        if (g_initialSyncDone && allowToast) {
+            char msg[96]{};
+            if (activeCount > 0) {
+                std::snprintf(msg, sizeof(msg), "ViceMap: %d marcadores atualizados no mapa!", activeCount);
+            } else {
+                std::snprintf(msg, sizeof(msg), "ViceMap: marcadores removidos do mapa!");
+            }
+            showNotification(msg);
+        }
+        g_initialSyncDone = true;
+    }
 }
 
 void scriptMain() {
@@ -206,6 +238,9 @@ void scriptMain() {
         float px = g_shared.playerX.load();
         float py = g_shared.playerY.load();
         if (playerPed.valid() && ENTITY::DOES_ENTITY_EXIST(playerPed)) {
+            bool inVeh = (PED::IS_PED_IN_ANY_VEHICLE(playerPed, FALSE, FALSE, FALSE) != 0);
+            g_shared.inVehicle.store(inVeh);
+
             Vector3 pp = ENTITY::GET_ENTITY_COORDS(playerPed, TRUE);
             px = pp.x;
             py = pp.y;
@@ -215,12 +250,14 @@ void scriptMain() {
 
             if (!notified && (now - startMs) > 1500) {
                 if (g_dataLoaded) {
-                    showNotification("ViceMap carregado [F6 no Mapa]");
+                    showNotification("ViceMap carregado [F6 no Mapa ou a pe]");
                 } else {
                     showNotification("ViceMap: ViceMapData.bin nao encontrado!");
                 }
                 notified = true;
             }
+        } else {
+            g_shared.inVehicle.store(false);
         }
 
         bool open = g_shared.menuOpen.load();
@@ -236,7 +273,7 @@ void scriptMain() {
             MAP::_SET_PAUSEMAP_COORDS_WITH_RADIUS(Vector3{fx, fy, fz, 0.0f}, 350.0f, TRUE);
         }
 
-        syncBlipsStep(px, py);
+        syncBlipsStep(px, py, notified);
         WAIT(0);
     }
 

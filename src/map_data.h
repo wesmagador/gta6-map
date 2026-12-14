@@ -74,11 +74,12 @@ struct SearchHit {
 
 struct MapConfig {
     int maxBlips = 120;
-    float blipScale = 1.0f;
+    float blipScale = 1.35f;
     bool requireMapOpen = true;
     bool autoCloseOnUnpause = true;
     bool openByDefaultOnStart = false;
     bool mouseControl = false;
+    bool allowOnFoot = true;
 };
 
 inline std::string normalizeSearchAscii(const std::string& utf8) {
@@ -428,6 +429,8 @@ public:
                     cfg.openByDefaultOnStart = (std::atoi(v.c_str()) != 0);
                 } else if (k == "mouse_control") {
                     cfg.mouseControl = (std::atoi(v.c_str()) != 0);
+                } else if (k == "allow_on_foot") {
+                    cfg.allowOnFoot = (std::atoi(v.c_str()) != 0);
                 }
             } else if (section == "filters") {
                 auto it = keyToCat.find(k);
@@ -457,7 +460,9 @@ public:
         f << "auto_close_on_unpause=" << (cfg.autoCloseOnUnpause ? 1 : 0) << "\n";
         f << "open_by_default=" << (cfg.openByDefaultOnStart ? 1 : 0) << "\n";
         f << "; 0 = mouse passa direto para o mapa do jogo (sem conflito); 1 = permite clicar no menu\n";
-        f << "mouse_control=" << (cfg.mouseControl ? 1 : 0) << "\n\n";
+        f << "mouse_control=" << (cfg.mouseControl ? 1 : 0) << "\n";
+        f << "; 1 = F6 tambem abre a pe (aplica ao vivo sem pausar o jogo, zero conflito com ViceRadio no carro)\n";
+        f << "allow_on_foot=" << (cfg.allowOnFoot ? 1 : 0) << "\n\n";
         f << "[filters]\n";
         for (size_t i = 0; i < categories.size(); ++i) {
             if (catEnabled[i]) {
