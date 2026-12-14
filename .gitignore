@@ -1,0 +1,7 @@
+build/
+sdk/libViceHook.a
+*.log
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
