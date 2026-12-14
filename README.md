@@ -7,20 +7,24 @@ Plugin `.asi` para GTA VI (via ViceHook / VODKA / larp) que adiciona uma barra l
 - **Banco de dados completo do GTAVIMap** (`ViceMapData.bin`): mais de 17.200 marcadores em PT-BR organizados em 6 seções (`LOCAIS`, `ROUBOS`, `COLEÇÕES`, `ATIVIDADES`, `EASTER EGGS`, `VEÍCULOS`).
 - **Interface fiel ao mapa interativo**: barra lateral à esquerda com botões `Mostrar todos` / `Ocultar todos`, barra de pesquisa em tempo real (insensível a acentos), acordeão expansível, subcategorias e lista de pontos por distância.
 - **Anti-conflito inteligente com o `ViceRadio.asi`**: com `require_map_open=1` (padrão), `F6` abre o **ViceMap** quando o mapa/pause está aberto, e continua abrindo a rádio quando você está dirigindo com o mapa fechado.
-- **Priorização por proximidade**: mantém até `max_blips` (padrão `250`) blips ativos no mapa do jogo, sempre priorizando marcadores fixados e os pontos mais próximos do jogador.
+- **Priorização por proximidade**: mantém até `max_blips` (padrão `120`) blips ativos no mapa do jogo, sempre priorizando marcadores fixados e os pontos mais próximos do jogador.
+- **Zero conflito com mouse e mapa do jogo**: a barra lateral ignora cliques do mouse por padrão (`mouse_control=0`) e usa teclas dedicadas (Numpad / `I-J-K-L-O-U`) para não interferir na navegação do mapa nem do cursor.
 - **Persistência automática**: seleções e configurações ficam salvas em `ViceMap.ini`.
 
 ## Controles (com a barra lateral aberta)
 
-- **Mouse**: clicar em seções, checkboxes de grupos/subcategorias, barra de busca, marcadores ou barra de rolagem.
-- **Teclado**:
-  - `F6` ou `Esc`: fechar barra lateral
-  - `↑` / `↓` / `PgUp` / `PgDn`: navegar
-  - `Espaço` / `←` / `→`: ligar/desligar grupo ou categoria selecionada
-  - `Enter`: expandir seção, abrir subcategorias ou focar marcador no mapa
-  - `/` ou `Tab`: ativar caixa de pesquisa
-  - `Backspace`: voltar nível (ou apagar letra na busca)
-- **Controle Xbox**: `D-Pad` navega, `A` abre/foca, `X` ativa/desativa filtro, `B` volta/fecha, `Analógico Direito` rola a lista.
+O menu foi configurado com teclas dedicadas que não conflitam com as setas, `Enter`, `Espaço`, `Esc` ou cursor do mapa do GTA VI:
+
+- **`Num 8` / `I`** e **`Num 2` / `K`**: subir / descer na lista (`Num 9`/`Num 3` ou `PgUp`/`PgDn`: rolar rápido)
+- **`Num 5` / `O`**: ativar ou desativar o grupo/categoria selecionada (ou expandir/recolher seção)
+- **`Num 6` / `L`**: abrir subcategorias ou focar/fixar um marcador no mapa
+- **`Num 4` / `J`** ou **`Backspace`**: voltar ao nível anterior
+- **`Num +` / `Home`**: **Mostrar todos** (ou mostrar o grupo aberto)
+- **`Num -` / `End`**: **Ocultar todos** (ou ocultar o grupo aberto)
+- **`Num 0` / `U` / `/` / `Tab`**: ativar ou sair da **Pesquisar marcadores** (dentro da busca, `Enter` seleciona e `Backspace` apaga)
+- **`F6`**: abrir / fechar a barra lateral
+
+> Dica: caso prefira clicar na barra lateral com o mouse em vez de usar o teclado, mude `mouse_control=1` em `ViceMap.ini`.
 
 ## Instalação
 

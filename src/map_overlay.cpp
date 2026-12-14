@@ -664,7 +664,7 @@ void renderOverlay(OverlayUiState& ui) {
         }
 
         // 5. Area rolavel principal
-        const float footerH = 54.0f;
+        const float footerH = 68.0f;
         ui.listTopY = curY;
         ui.listBottomY = float(H) - footerH;
         float viewH = std::max(60.0f, ui.listBottomY - ui.listTopY);
@@ -950,10 +950,13 @@ void renderOverlay(OverlayUiState& ui) {
                           activeBlips, maxBlips, totalSelected, totalAllMarkers);
             std::wstring wl1 = utf8ToWide(l1);
             g.DrawString(wl1.c_str(), -1, &fontSmall,
-                         Gdiplus::RectF(10.0f, fy + 6.0f, float(W - 20), 18.0f),
+                         Gdiplus::RectF(10.0f, fy + 5.0f, float(W - 20), 17.0f),
                          &sfLeft, &softBr);
-            g.DrawString(L"Espaco: Ativar | Enter: Abrir | /: Buscar | F6: Fechar", -1, &fontSmall,
-                         Gdiplus::RectF(10.0f, fy + 26.0f, float(W - 20), 18.0f),
+            g.DrawString(L"Num8/2 (I/K): Mover | Num5 (O): Ativar | Num6/4 (L/J): Abrir/Voltar", -1, &fontSmall,
+                         Gdiplus::RectF(10.0f, fy + 24.0f, float(W - 20), 17.0f),
+                         &sfLeft, &dimBr);
+            g.DrawString(L"Num+/- (Home/End): Todos/Nenhum | Num0 (U): Buscar | F6: Fechar", -1, &fontSmall,
+                         Gdiplus::RectF(10.0f, fy + 43.0f, float(W - 20), 17.0f),
                          &sfLeft, &dimBr);
         }
     }
@@ -1079,6 +1082,7 @@ void handleKeyPressAction(OverlayUiState& ui, int vk) {
         if (open) {
             ui.shared->menuOpen.store(false);
             ui.searchFocused = false;
+            ui.shared->searchFocused.store(false);
             ui.dirty = true;
             return;
         }
@@ -1093,58 +1097,41 @@ void handleKeyPressAction(OverlayUiState& ui, int vk) {
 
     if (!open) return;
 
-    if (vk == VK_ESCAPE) {
-        if (ui.searchFocused && !ui.searchQuery.empty()) {
-            performAction(ui, HIT_SEARCH_CLEAR, 0);
-            ui.searchFocused = false;
-        } else {
-            ui.shared->menuOpen.store(false);
-            ui.searchFocused = false;
-        }
-        ui.dirty = true;
-        return;
-    }
-
-    if (vk == VK_TAB || (vk == VK_OEM_2 && !ui.searchFocused)) {
-        ui.searchFocused = !ui.searchFocused;
-        ui.dirty = true;
-        return;
-    }
-
-    // Navegacao nas listas
-    if (vk == VK_UP) {
-        if (!ui.navItems.empty()) {
-            ui.selectedListIdx = std::max(0, ui.selectedListIdx - 1);
-            ensureSelectedVisible(ui);
-            ui.dirty = true;
-        }
-        return;
-    }
-    if (vk == VK_DOWN) {
-        if (!ui.navItems.empty()) {
-            ui.selectedListIdx = std::min(static_cast<int>(ui.navItems.size()) - 1, ui.selectedListIdx + 1);
-            ensureSelectedVisible(ui);
-            ui.dirty = true;
-        }
-        return;
-    }
-    if (vk == VK_PRIOR) {
-        ui.selectedListIdx = std::max(0, ui.selectedListIdx - 8);
+    auto moveSelection = [&](int delta) {
+        if (ui.navItems.empty()) return;
+        int maxIdx = static_cast<int>(ui.navItems.size()) - 1;
+        ui.selectedListIdx = std::clamp(ui.selectedListIdx + delta, 0, maxIdx);
         ensureSelectedVisible(ui);
         ui.dirty = true;
-        return;
-    }
-    if (vk == VK_NEXT) {
-        if (!ui.navItems.empty()) {
-            ui.selectedListIdx = std::min(static_cast<int>(ui.navItems.size()) - 1, ui.selectedListIdx + 8);
-            ensureSelectedVisible(ui);
-            ui.dirty = true;
-        }
-        return;
-    }
+    };
 
-    // Digitacao na caixa de pesquisa
+    // Modo de digitacao na caixa de pesquisa
     if (ui.searchFocused) {
+        if (vk == VK_NUMPAD0 || vk == VK_TAB) {
+            ui.searchFocused = false;
+            ui.shared->searchFocused.store(false);
+            ui.dirty = true;
+            return;
+        }
+        if (vk == VK_ESCAPE) {
+            if (!ui.searchQuery.empty()) {
+                performAction(ui, HIT_SEARCH_CLEAR, 0);
+            }
+            ui.searchFocused = false;
+            ui.shared->searchFocused.store(false);
+            ui.dirty = true;
+            return;
+        }
+        if (vk == VK_NUMPAD8) { moveSelection(-1); return; }
+        if (vk == VK_NUMPAD2) { moveSelection(1); return; }
+        if (vk == VK_NUMPAD9 || vk == VK_PRIOR) { moveSelection(-8); return; }
+        if (vk == VK_NUMPAD3 || vk == VK_NEXT) { moveSelection(8); return; }
+        if ((vk == VK_NUMPAD5 || vk == VK_NUMPAD6 || vk == VK_RETURN) && !ui.navItems.empty()) {
+            const auto& item = ui.navItems[ui.selectedListIdx];
+            performAction(ui, item.kind, item.index);
+            ui.shared->searchFocused.store(ui.searchFocused);
+            return;
+        }
         if (vk == VK_BACK) {
             popUtf8Back(ui.searchQuery);
             ui.scrollPx = 0.0f;
@@ -1152,9 +1139,7 @@ void handleKeyPressAction(OverlayUiState& ui, int vk) {
             ui.dirty = true;
             return;
         }
-        if (vk == VK_RETURN && !ui.navItems.empty()) {
-            const auto& item = ui.navItems[ui.selectedListIdx];
-            performAction(ui, item.kind, item.index);
+        if (vk >= VK_NUMPAD0 && vk <= VK_DIVIDE) {
             return;
         }
         BYTE kbState[256]{};
@@ -1176,18 +1161,51 @@ void handleKeyPressAction(OverlayUiState& ui, int vk) {
         return;
     }
 
-    if (vk == VK_BACK) {
-        performAction(ui, HIT_BACK, 0);
+    // Ativar caixa de pesquisa sem conflitar com o mapa do jogo
+    if (vk == VK_NUMPAD0 || vk == 'U' || vk == VK_OEM_2 || vk == VK_TAB) {
+        ui.searchFocused = true;
+        ui.shared->searchFocused.store(true);
+        ui.dirty = true;
+        return;
+    }
+
+    // Mostrar todos / Ocultar todos (ou grupo inteiro no nivel 1)
+    if (vk == VK_ADD || vk == VK_HOME) {
+        if (!ui.searchQuery.empty()) return;
+        performAction(ui, ui.viewLevel == 1 ? HIT_GROUP_SHOW_ALL : HIT_SHOW_ALL, 0);
+        return;
+    }
+    if (vk == VK_SUBTRACT || vk == VK_END) {
+        if (!ui.searchQuery.empty()) return;
+        performAction(ui, ui.viewLevel == 1 ? HIT_GROUP_HIDE_ALL : HIT_HIDE_ALL, 0);
+        return;
+    }
+
+    // Navegacao dedicada (Numpad + I/K/J/L/O + PgUp/PgDn) — sem setas/Enter/Space/Esc do mapa!
+    if (vk == VK_NUMPAD8 || vk == 'I') { moveSelection(-1); return; }
+    if (vk == VK_NUMPAD2 || vk == 'K') { moveSelection(1); return; }
+    if (vk == VK_NUMPAD9 || vk == VK_PRIOR) { moveSelection(-8); return; }
+    if (vk == VK_NUMPAD3 || vk == VK_NEXT) { moveSelection(8); return; }
+
+    if (vk == VK_NUMPAD4 || vk == 'J' || vk == VK_BACK) {
+        if (!ui.searchQuery.empty() || ui.viewLevel > 0) {
+            performAction(ui, HIT_BACK, 0);
+        } else if (!ui.navItems.empty() && ui.selectedListIdx >= 0 && ui.selectedListIdx < static_cast<int>(ui.navItems.size())) {
+            const auto& item = ui.navItems[ui.selectedListIdx];
+            if (item.kind == HIT_SECTION_HEADER) {
+                performAction(ui, HIT_SECTION_HEADER, item.index);
+            }
+        }
         return;
     }
 
     if (!ui.navItems.empty() && ui.selectedListIdx >= 0 && ui.selectedListIdx < static_cast<int>(ui.navItems.size())) {
         const auto& item = ui.navItems[ui.selectedListIdx];
-        if (vk == VK_RETURN) {
+        if (vk == VK_NUMPAD6 || vk == 'L') {
             performAction(ui, item.kind, item.index);
             return;
         }
-        if (vk == VK_SPACE || vk == VK_LEFT || vk == VK_RIGHT) {
+        if (vk == VK_NUMPAD5 || vk == 'O') {
             if (item.auxKind != HIT_NONE) {
                 performAction(ui, item.auxKind, item.index);
             } else {
@@ -1224,52 +1242,16 @@ void pollInputs(OverlayUiState& ui) {
             ui.keyLastRepeat[vk] = now;
             handleKeyPressAction(ui, vk);
         } else if (down && ui.prevKeyDown[vk] && open) {
-            bool repeatable = (vk == VK_UP || vk == VK_DOWN || vk == VK_PRIOR || vk == VK_NEXT || vk == VK_BACK);
+            bool repeatable = (vk == VK_NUMPAD8 || vk == VK_NUMPAD2 ||
+                               vk == VK_NUMPAD9 || vk == VK_NUMPAD3 ||
+                               vk == 'I' || vk == 'K' ||
+                               vk == VK_PRIOR || vk == VK_NEXT || vk == VK_BACK);
             if (repeatable && (now - ui.keyHoldStart[vk] >= 360) && (now - ui.keyLastRepeat[vk] >= 55)) {
                 ui.keyLastRepeat[vk] = now;
                 handleKeyPressAction(ui, vk);
             }
         }
         ui.prevKeyDown[vk] = down;
-    }
-
-    // Controle Xbox (XInput slot 0) quando aberto
-    if (open) {
-        XINPUT_STATE xs{};
-        if (XInputGetState(0, &xs) == ERROR_SUCCESS) {
-            WORD b = xs.Gamepad.wButtons;
-            WORD pressed = static_cast<WORD>(b & ~ui.prevPadButtons);
-            if (pressed & XINPUT_GAMEPAD_DPAD_UP) {
-                ui.padHoldStart = now;
-                ui.padLastRepeat = now;
-                handleKeyPressAction(ui, VK_UP);
-            } else if ((b & XINPUT_GAMEPAD_DPAD_UP) && (now - ui.padHoldStart >= 360) && (now - ui.padLastRepeat >= 70)) {
-                ui.padLastRepeat = now;
-                handleKeyPressAction(ui, VK_UP);
-            }
-            if (pressed & XINPUT_GAMEPAD_DPAD_DOWN) {
-                ui.padHoldStart = now;
-                ui.padLastRepeat = now;
-                handleKeyPressAction(ui, VK_DOWN);
-            } else if ((b & XINPUT_GAMEPAD_DPAD_DOWN) && (now - ui.padHoldStart >= 360) && (now - ui.padLastRepeat >= 70)) {
-                ui.padLastRepeat = now;
-                handleKeyPressAction(ui, VK_DOWN);
-            }
-            if (pressed & XINPUT_GAMEPAD_A) handleKeyPressAction(ui, VK_RETURN);
-            if (pressed & XINPUT_GAMEPAD_X) handleKeyPressAction(ui, VK_SPACE);
-            if (pressed & XINPUT_GAMEPAD_B) {
-                if (ui.viewLevel > 0 || !ui.searchQuery.empty()) handleKeyPressAction(ui, VK_BACK);
-                else handleKeyPressAction(ui, VK_ESCAPE);
-            }
-            if (std::abs(xs.Gamepad.sThumbRY) > 12000) {
-                float delta = -(xs.Gamepad.sThumbRY / 32767.0f) * 14.0f;
-                ui.scrollPx = std::clamp(ui.scrollPx + delta, 0.0f, ui.maxScrollPx);
-                ui.dirty = true;
-            }
-            ui.prevPadButtons = b;
-        }
-    } else {
-        ui.prevPadButtons = 0;
     }
 }
 
@@ -1342,10 +1324,18 @@ void MapOverlay::runLoop() {
     wc.lpszClassName = L"ViceMapOverlayClass";
     RegisterClassExW(&wc);
 
+    bool mouseControl = false;
+    {
+        std::lock_guard<std::mutex> lock(state_->mu);
+        mouseControl = state_->cfg.mouseControl;
+    }
+    DWORD exStyle = WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE |
+                    (mouseControl ? 0 : WS_EX_TRANSPARENT);
+
     OverlayUiState ui{};
     ui.shared = state_;
     ui.hwnd = CreateWindowExW(
-        WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+        exStyle,
         wc.lpszClassName,
         L"ViceMap",
         WS_POPUP,
@@ -1378,6 +1368,7 @@ void MapOverlay::runLoop() {
             if (!isPaused && state_->lastGameTimerAdvanceMs.load() > 0) {
                 state_->menuOpen.store(false);
                 ui.searchFocused = false;
+                state_->searchFocused.store(false);
                 open = false;
             }
         }

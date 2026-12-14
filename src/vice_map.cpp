@@ -43,6 +43,7 @@ float g_lastTargetPx = 0.0f;
 float g_lastTargetPy = 0.0f;
 bool g_hasComputedOnce = false;
 bool g_dataLoaded = false;
+int g_diagRemainingForBatch = 0;
 
 void writeLog(const char* fmt, ...) {
     if (g_logPath.empty()) return;
@@ -90,8 +91,9 @@ void syncBlipsStep(float px, float py) {
     float dy = py - g_lastTargetPy;
     float movedSq = dx * dx + dy * dy;
 
-    float blipScale = 0.85f;
-    int maxBlips = 250;
+    float blipScale = 1.0f;
+    int maxBlips = 120;
+    int pinnedIdx = -1;
     uint32_t totalSel = 0;
     std::vector<int> nextTargets;
 
@@ -99,12 +101,16 @@ void syncBlipsStep(float px, float py) {
         std::lock_guard<std::mutex> lock(g_shared.mu);
         maxBlips = g_shared.cfg.maxBlips;
         blipScale = g_shared.cfg.blipScale;
+        pinnedIdx = g_shared.db.pinnedMarkerIdx;
         totalSel = g_shared.db.totalEnabledMarkers();
         if (!needRecompute && totalSel > static_cast<uint32_t>(maxBlips) && movedSq > (250.0f * 250.0f)) {
             needRecompute = true;
         }
         if (needRecompute) {
             nextTargets = g_shared.db.computeActiveBlipSet(px, py, static_cast<size_t>(maxBlips));
+            if (curVer != g_appliedFilterVer) {
+                g_diagRemainingForBatch = 5;
+            }
             g_appliedFilterVer = curVer;
             g_lastTargetPx = px;
             g_lastTargetPy = py;
@@ -147,14 +153,25 @@ void syncBlipsStep(float px, float py) {
 
             const auto& m = db.markers[mi];
             const auto& cat = db.categories[m.catIdx];
-            int b = MAP::BLIP_ADD_FOR_COORDS(static_cast<Hash>(cat.styleHash),
-                                             Vector3{m.x, m.y, m.z, 0.0f});
+            bool isPinned = (mi == pinnedIdx);
+            Hash style = isPinned ? static_cast<Hash>(0xFAAB68A9u) : static_cast<Hash>(cat.styleHash);
+            int b = MAP::BLIP_ADD_FOR_COORDS(style, Vector3{m.x, m.y, m.z, 0.0f});
             if (b != 0) {
                 if (cat.spriteHash != 0) {
                     HUD::SET_BLIP_SPRITE(b, static_cast<Hash>(cat.spriteHash), TRUE);
                 }
-                HUD::SET_BLIP_SCALE(b, blipScale);
+                HUD::SET_BLIP_SCALE(b, isPinned ? std::max(blipScale * 1.35f, 1.25f) : blipScale);
                 g_activeBlips[mi] = b;
+            }
+            if (g_diagRemainingForBatch > 0) {
+                --g_diagRemainingForBatch;
+                BOOL exists = (b != 0) ? HUD::DOES_BLIP_EXIST(b) : FALSE;
+                Vector3 got{};
+                if (b != 0 && exists) got = HUD::GET_BLIP_COORDS(b);
+                writeLog("diag blip=%d exists=%d style=0x%08X sprite=0x%08X player=(%.1f,%.1f,%.1f) req=(%.1f,%.1f,%.1f) got=(%.1f,%.1f,%.1f)",
+                         b, static_cast<int>(exists), static_cast<unsigned>(style), static_cast<unsigned>(cat.spriteHash),
+                         px, py, g_shared.playerZ.load(),
+                         m.x, m.y, m.z, got.x, got.y, got.z);
             }
             ++ops;
         }
@@ -207,8 +224,8 @@ void scriptMain() {
         }
 
         bool open = g_shared.menuOpen.load();
-        if (open) {
-            blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);
+        if (open && g_shared.searchFocused.load()) {
+            blockGameInput(VH_BLOCK_KEYBOARD);
         }
         prevOpen = open;
 

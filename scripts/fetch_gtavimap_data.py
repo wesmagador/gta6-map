@@ -19,83 +19,78 @@ MAGIC = b"VMAP"
 FORMAT_VERSION = 1
 
 # Seções exatas na ordem da barra lateral do GTAVIMap (imagem de referência)
+# Estilos verificados em blip_data.zmt.xml com pausemap (0x0D90A8D1) = always e sprite nativo embutido:
+BLIP_STYLE_FRIENDLY    = 0xFAAB68A9  # verde/ciano (sprite 0x4DF0626B)
+BLIP_STYLE_COP         = 0xA0ED772A  # azul (sprite 0x11229E72)
+BLIP_STYLE_ENEMY       = 0x318C617C  # vermelho (sprite 0xC252365A)
+BLIP_STYLE_COLLECTIBLE = 0xDE4F6F5C  # dourado/amarelo (sprite 0xB8131B07)
+BLIP_STYLE_PICKUP      = 0xEC972124  # pickup/atividade (sprite 0xD6E57F1D)
+BLIP_STYLE_NEUTRAL     = 0x97B6F06C  # neutro (sprite 0xEA4D938D)
+
 SECTIONS = [
     ("locations", "LOCAIS", 0x38BDF8, [
-        ("points_of_interest", "PONTOS DE INTERESSE", 0x38BDF8, 0x1857A152, 0x9D9CBBA2),
-        ("vehicles",           "TRANSPORTE E SERVIÇOS", 0x60A5FA, 0x138641C4, 0x79B23F08),
-        ("locations",          "LOJAS", 0xA78BFA, 0xFF09764C, 0x84B5D2CC),
-        ("style",              "ESTILO", 0xF472B6, 0xFF09764C, 0x4979802D),
-        ("food_drink",         "COMIDAS E BEBIDAS", 0xFB923C, 0xFF09764C, 0xDA590E4C),
+        ("points_of_interest", "PONTOS DE INTERESSE", 0x38BDF8, BLIP_STYLE_FRIENDLY, 0),
+        ("vehicles",           "TRANSPORTE E SERVIÇOS", 0x60A5FA, BLIP_STYLE_COP, 0),
+        ("locations",          "LOJAS", 0xA78BFA, BLIP_STYLE_FRIENDLY, 0),
+        ("style",              "ESTILO", 0xF472B6, BLIP_STYLE_FRIENDLY, 0),
+        ("food_drink",         "COMIDAS E BEBIDAS", 0xFB923C, BLIP_STYLE_FRIENDLY, 0),
     ]),
     ("robberies", "ROUBOS", 0xF87171, [
-        ("robberies",          "ALVOS", 0xF87171, 0x318C617C, 0xCA2653D0),
-        ("illegal_operations", "OPERAÇÕES ILEGAIS", 0xEF4444, 0x318C617C, 0xA55522DB),
-        ("goods_dropoffs",     "LOCAIS DE ENTREGA - MERCADORIAS", 0xFB7185, 0x1857A152, 0x84B5D2CC),
-        ("vehicle_dropoffs",   "LOCAIS DE ENTREGA - VEÍCULOS", 0xFDA4AF, 0x138641C4, 0x682549AA),
+        ("robberies",          "ALVOS", 0xF87171, BLIP_STYLE_ENEMY, 0),
+        ("illegal_operations", "OPERAÇÕES ILEGAIS", 0xEF4444, BLIP_STYLE_ENEMY, 0),
+        ("goods_dropoffs",     "LOCAIS DE ENTREGA - MERCADORIAS", 0xFB7185, BLIP_STYLE_ENEMY, 0),
+        ("vehicle_dropoffs",   "LOCAIS DE ENTREGA - VEÍCULOS", 0xFDA4AF, BLIP_STYLE_ENEMY, 0),
     ]),
     ("collections", "COLEÇÕES", 0xFACC15, [
-        ("waink_locations",    "LOCAIS WAINK", 0xFDE047, 0xDE4F6F5C, 0x6B01EA3B),
-        ("exploration",        "EXPLORAÇÃO", 0xFACC15, 0xDE4F6F5C, 0x297869FB),
-        ("collectible_cards",  "CARTAS COLECIONÁVEIS", 0xFBBF24, 0xDE4F6F5C, 0x297869FB),
-        ("collectables",       "COLECIONÁVEIS", 0xEAB308, 0xDE4F6F5C, 0x297869FB),
+        ("waink_locations",    "LOCAIS WAINK", 0xFDE047, BLIP_STYLE_COLLECTIBLE, 0),
+        ("exploration",        "EXPLORAÇÃO", 0xFACC15, BLIP_STYLE_COLLECTIBLE, 0),
+        ("collectible_cards",  "CARTAS COLECIONÁVEIS", 0xFBBF24, BLIP_STYLE_COLLECTIBLE, 0),
+        ("collectables",       "COLECIONÁVEIS", 0xEAB308, BLIP_STYLE_COLLECTIBLE, 0),
     ]),
     ("activities", "ATIVIDADES", 0x4ADE80, [
-        ("missions",           "MISSÕES", 0xFBBF24, 0x63B83205, 0xDDFBA6AB),
-        ("sports",             "ESPORTES", 0x4ADE80, 0xC277C3A0, 0xC277C3A0),
-        ("activities",         "ATIVIDADES SECUNDÁRIAS", 0x34D399, 0xC277C3A0, 0xC277C3A0),
-        ("stunts",             "ACROBACIAS", 0x2DD4BF, 0xC277C3A0, 0x4BBD2DE0),
-        ("racing",             "CORRIDAS", 0x22D3EE, 0xC277C3A0, 0x682549AA),
-        ("random_encounters",  "ENCONTROS ALEATÓRIOS", 0xA3E635, 0xEC972124, 0x9D9CBBA2),
+        ("missions",           "MISSÕES", 0xFBBF24, BLIP_STYLE_PICKUP, 0),
+        ("sports",             "ESPORTES", 0x4ADE80, BLIP_STYLE_PICKUP, 0),
+        ("activities",         "ATIVIDADES SECUNDÁRIAS", 0x34D399, BLIP_STYLE_PICKUP, 0),
+        ("stunts",             "ACROBACIAS", 0x2DD4BF, BLIP_STYLE_PICKUP, 0),
+        ("racing",             "CORRIDAS", 0x22D3EE, BLIP_STYLE_PICKUP, 0),
+        ("random_encounters",  "ENCONTROS ALEATÓRIOS", 0xA3E635, BLIP_STYLE_PICKUP, 0),
     ]),
     ("easter_eggs", "EASTER EGGS", 0xE879F9, [
-        ("easter_eggs",        "EASTER EGGS", 0xE879F9, 0x9A7FB0BF, 0x297869FB),
+        ("easter_eggs",        "EASTER EGGS", 0xE879F9, BLIP_STYLE_NEUTRAL, 0),
     ]),
     ("vehicles_cat", "VEÍCULOS", 0x60A5FA, []),
 ]
 
-# BLIP_STYLE_* e BLIP_* verificados em blip_data.zmt do GTA VI
-BLIP_STYLE_COLLECTIBLE = 0xDE4F6F5C
-BLIP_STYLE_STORE       = 0xFF09764C
-BLIP_STYLE_ACTIVITY    = 0xC277C3A0
-BLIP_STYLE_MISSION     = 0x63B83205
-BLIP_STYLE_ENEMY       = 0x318C617C
-BLIP_STYLE_GARAGE      = 0x138641C4
-BLIP_STYLE_OBJECTIVE   = 0x1857A152
-BLIP_STYLE_PICKUP      = 0xEC972124
-BLIP_STYLE_FRIENDLY    = 0xFAAB68A9
-BLIP_STYLE_DEBUG_PINK  = 0x9A7FB0BF
-BLIP_STYLE_DEBUG_BLUE  = 0x29BD62ED
-
 ICON_TO_STYLE_SPRITE = [
-    ("stunt_jump",    BLIP_STYLE_ACTIVITY,    0x4BBD2DE0),
-    ("base_jump",     BLIP_STYLE_ACTIVITY,    0x6588E01A),
-    ("parachute",     BLIP_STYLE_ACTIVITY,    0x43353601),
-    ("racing",        BLIP_STYLE_ACTIVITY,    0x682549AA),
-    ("race",          BLIP_STYLE_ACTIVITY,    0x682549AA),
-    ("card",          BLIP_STYLE_COLLECTIBLE, 0x297869FB),
-    ("collect",       BLIP_STYLE_COLLECTIBLE, 0x297869FB),
-    ("easter_egg",    BLIP_STYLE_DEBUG_PINK,  0x297869FB),
-    ("watch",         BLIP_STYLE_COLLECTIBLE, 0x4979802D),
-    ("atm",           BLIP_STYLE_STORE,       0xB3A91E6D),
-    ("bank",          BLIP_STYLE_ENEMY,       0x84B5D2CC),
-    ("jewelry",       BLIP_STYLE_ENEMY,       0x84B5D2CC),
-    ("pawn",          BLIP_STYLE_STORE,       0x84B5D2CC),
-    ("safe",          BLIP_STYLE_ENEMY,       0xCA2653D0),
-    ("ammu",          BLIP_STYLE_STORE,       0xA55522DB),
-    ("gun",           BLIP_STYLE_STORE,       0xA55522DB),
-    ("weapon",        BLIP_STYLE_PICKUP,      0xA55522DB),
-    ("bar",           BLIP_STYLE_STORE,       0xDA590E4C),
-    ("club",          BLIP_STYLE_STORE,       0xDA590E4C),
-    ("garage",        BLIP_STYLE_GARAGE,      0x79B23F08),
-    ("boat",          BLIP_STYLE_GARAGE,      0x525CC367),
-    ("plane",         BLIP_STYLE_GARAGE,      0x41A03275),
-    ("heli",          BLIP_STYLE_GARAGE,      0xF41EFBB0),
-    ("vehicle",       BLIP_STYLE_DEBUG_BLUE,  0x682549AA),
-    ("car",           BLIP_STYLE_DEBUG_BLUE,  0x682549AA),
-    ("photo",         BLIP_STYLE_COLLECTIBLE, 0x6B01EA3B),
-    ("waink",         BLIP_STYLE_COLLECTIBLE, 0x6B01EA3B),
-    ("keypad",        BLIP_STYLE_OBJECTIVE,   0x13184D2B),
-    ("mission",       BLIP_STYLE_MISSION,     0xDDFBA6AB),
+    ("stunt_jump",    BLIP_STYLE_PICKUP,      0),
+    ("base_jump",     BLIP_STYLE_PICKUP,      0),
+    ("parachute",     BLIP_STYLE_PICKUP,      0),
+    ("racing",        BLIP_STYLE_PICKUP,      0),
+    ("race",          BLIP_STYLE_PICKUP,      0),
+    ("card",          BLIP_STYLE_COLLECTIBLE, 0),
+    ("collect",       BLIP_STYLE_COLLECTIBLE, 0),
+    ("easter_egg",    BLIP_STYLE_NEUTRAL,     0),
+    ("watch",         BLIP_STYLE_COLLECTIBLE, 0),
+    ("atm",           BLIP_STYLE_FRIENDLY,    0),
+    ("bank",          BLIP_STYLE_ENEMY,       0),
+    ("jewelry",       BLIP_STYLE_ENEMY,       0),
+    ("pawn",          BLIP_STYLE_ENEMY,       0),
+    ("safe",          BLIP_STYLE_ENEMY,       0),
+    ("ammu",          BLIP_STYLE_FRIENDLY,    0),
+    ("gun",           BLIP_STYLE_FRIENDLY,    0),
+    ("weapon",        BLIP_STYLE_ENEMY,       0),
+    ("bar",           BLIP_STYLE_FRIENDLY,    0),
+    ("club",          BLIP_STYLE_FRIENDLY,    0),
+    ("garage",        BLIP_STYLE_COP,         0),
+    ("boat",          BLIP_STYLE_COP,         0),
+    ("plane",         BLIP_STYLE_COP,         0),
+    ("heli",          BLIP_STYLE_COP,         0),
+    ("vehicle",       BLIP_STYLE_COP,         0),
+    ("car",           BLIP_STYLE_COP,         0),
+    ("photo",         BLIP_STYLE_COLLECTIBLE, 0),
+    ("waink",         BLIP_STYLE_COLLECTIBLE, 0),
+    ("keypad",        BLIP_STYLE_FRIENDLY,    0),
+    ("mission",       BLIP_STYLE_PICKUP,      0),
 ]
 
 
@@ -236,20 +231,13 @@ def main():
                 if gkey.startswith("native_vehicle_"):
                     sec_key = "vehicles_cat"
                     gcolor = 0x60A5FA
-                    gstyle = BLIP_STYLE_DEBUG_BLUE
-                    if "boat" in gkey:
-                        gsprite = 0x525CC367
-                    elif "plane" in gkey:
-                        gsprite = 0x41A03275
-                    elif "heli" in gkey:
-                        gsprite = 0xF41EFBB0
-                    else:
-                        gsprite = 0x682549AA
+                    gstyle = BLIP_STYLE_COP
+                    gsprite = 0
                 else:
                     sec_key = "other"
                     gcolor = 0x94A3B8
-                    gstyle = BLIP_STYLE_OBJECTIVE
-                    gsprite = 0x9D9CBBA2
+                    gstyle = BLIP_STYLE_NEUTRAL
+                    gsprite = 0
                 group_info[gkey] = {
                     "section_key": sec_key,
                     "label": resolve_group_name(gkey, pt, en),

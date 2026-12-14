@@ -73,11 +73,12 @@ struct SearchHit {
 };
 
 struct MapConfig {
-    int maxBlips = 250;
-    float blipScale = 0.85f;
+    int maxBlips = 120;
+    float blipScale = 1.0f;
     bool requireMapOpen = true;
     bool autoCloseOnUnpause = true;
     bool openByDefaultOnStart = false;
+    bool mouseControl = false;
 };
 
 inline std::string normalizeSearchAscii(const std::string& utf8) {
@@ -425,6 +426,8 @@ public:
                     cfg.autoCloseOnUnpause = (std::atoi(v.c_str()) != 0);
                 } else if (k == "open_by_default") {
                     cfg.openByDefaultOnStart = (std::atoi(v.c_str()) != 0);
+                } else if (k == "mouse_control") {
+                    cfg.mouseControl = (std::atoi(v.c_str()) != 0);
                 }
             } else if (section == "filters") {
                 auto it = keyToCat.find(k);
@@ -452,7 +455,9 @@ public:
         f << "require_map_open=" << (cfg.requireMapOpen ? 1 : 0) << "\n";
         f << "; 1 = fecha a barra lateral automaticamente ao sair do mapa\n";
         f << "auto_close_on_unpause=" << (cfg.autoCloseOnUnpause ? 1 : 0) << "\n";
-        f << "open_by_default=" << (cfg.openByDefaultOnStart ? 1 : 0) << "\n\n";
+        f << "open_by_default=" << (cfg.openByDefaultOnStart ? 1 : 0) << "\n";
+        f << "; 0 = mouse passa direto para o mapa do jogo (sem conflito); 1 = permite clicar no menu\n";
+        f << "mouse_control=" << (cfg.mouseControl ? 1 : 0) << "\n\n";
         f << "[filters]\n";
         for (size_t i = 0; i < categories.size(); ++i) {
             if (catEnabled[i]) {

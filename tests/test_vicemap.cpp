@@ -38,6 +38,13 @@ int main() {
     REQUIRE(db.groups.size() >= 45);
     REQUIRE(db.categories.size() >= 400);
     REQUIRE(db.markers.size() > 16500);
+    for (const auto& cat : db.categories) {
+        bool validStyle = (cat.styleHash == 0xFAAB68A9u || cat.styleHash == 0xA0ED772Au ||
+                           cat.styleHash == 0x318C617Cu || cat.styleHash == 0xDE4F6F5Cu ||
+                           cat.styleHash == 0xEC972124u || cat.styleHash == 0x97B6F06Cu);
+        REQUIRE(validStyle);
+        REQUIRE(cat.spriteHash == 0u);
+    }
     std::cout << "[PASS] Loaded real ViceMapData.bin ("
               << db.sections.size() << " sections, "
               << db.groups.size() << " groups, "
@@ -104,6 +111,7 @@ int main() {
         cfg.blipScale = 1.15f;
         cfg.requireMapOpen = false;
         cfg.autoCloseOnUnpause = false;
+        cfg.mouseControl = true;
 
         std::string tmpIni = "build/_test_vicemap.ini";
         REQUIRE(db.saveSettingsAndFilters(tmpIni, cfg));
@@ -116,6 +124,7 @@ int main() {
         REQUIRE(cfg2.blipScale > 1.14f && cfg2.blipScale < 1.16f);
         REQUIRE(!cfg2.requireMapOpen);
         REQUIRE(!cfg2.autoCloseOnUnpause);
+        REQUIRE(cfg2.mouseControl);
         REQUIRE(db2.catEnabled[1] == 1);
         REQUIRE(db2.catEnabled[5] == 1);
         REQUIRE(db2.catEnabled[0] == 0);

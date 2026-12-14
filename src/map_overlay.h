@@ -19,6 +19,7 @@ struct OverlaySharedState {
     // Sincronizado pela fiber de script do jogo
     std::atomic<bool> shutdown{false};
     std::atomic<bool> menuOpen{false};
+    std::atomic<bool> searchFocused{false};
     std::atomic<bool> scriptRunning{false};
     std::atomic<ULONGLONG> lastScriptTickMs{0};
     std::atomic<ULONGLONG> lastGameTimerAdvanceMs{0};
