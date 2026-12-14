@@ -19,21 +19,19 @@ MAGIC = b"VMAP"
 FORMAT_VERSION = 1
 
 # Seções exatas na ordem da barra lateral do GTAVIMap (imagem de referência)
-# Estilos verificados em blip_data.zmt.xml com pausemap (0x0D90A8D1) = always e sprite nativo embutido:
-BLIP_STYLE_FRIENDLY    = 0xFAAB68A9  # verde/ciano (sprite 0x4DF0626B)
+# Estilos comprovadamente visíveis no mapa de pausa do GTA VI (sem filtros/camada de NPC):
 BLIP_STYLE_COP         = 0xA0ED772A  # azul (sprite 0x11229E72)
 BLIP_STYLE_ENEMY       = 0x318C617C  # vermelho (sprite 0xC252365A)
-BLIP_STYLE_COLLECTIBLE = 0xDE4F6F5C  # dourado/amarelo (sprite 0xB8131B07)
-BLIP_STYLE_PICKUP      = 0xEC972124  # pickup/atividade (sprite 0xD6E57F1D)
-BLIP_STYLE_NEUTRAL     = 0x97B6F06C  # neutro (sprite 0xEA4D938D)
+BLIP_STYLE_COLLECTIBLE = 0xDE4F6F5C  # roxo/lupa grande (sprite 0xB8131B07)
+BLIP_STYLE_PICKUP      = 0xEC972124  # branco/círculo nítido (sprite 0xD6E57F1D)
 
 SECTIONS = [
     ("locations", "LOCAIS", 0x38BDF8, [
-        ("points_of_interest", "PONTOS DE INTERESSE", 0x38BDF8, BLIP_STYLE_FRIENDLY, 0),
+        ("points_of_interest", "PONTOS DE INTERESSE", 0x38BDF8, BLIP_STYLE_PICKUP, 0),
         ("vehicles",           "TRANSPORTE E SERVIÇOS", 0x60A5FA, BLIP_STYLE_COP, 0),
-        ("locations",          "LOJAS", 0xA78BFA, BLIP_STYLE_FRIENDLY, 0),
-        ("style",              "ESTILO", 0xF472B6, BLIP_STYLE_FRIENDLY, 0),
-        ("food_drink",         "COMIDAS E BEBIDAS", 0xFB923C, BLIP_STYLE_FRIENDLY, 0),
+        ("locations",          "LOJAS", 0xA78BFA, BLIP_STYLE_PICKUP, 0),
+        ("style",              "ESTILO", 0xF472B6, BLIP_STYLE_PICKUP, 0),
+        ("food_drink",         "COMIDAS E BEBIDAS", 0xFB923C, BLIP_STYLE_PICKUP, 0),
     ]),
     ("robberies", "ROUBOS", 0xF87171, [
         ("robberies",          "ALVOS", 0xF87171, BLIP_STYLE_ENEMY, 0),
@@ -56,7 +54,7 @@ SECTIONS = [
         ("random_encounters",  "ENCONTROS ALEATÓRIOS", 0xA3E635, BLIP_STYLE_PICKUP, 0),
     ]),
     ("easter_eggs", "EASTER EGGS", 0xE879F9, [
-        ("easter_eggs",        "EASTER EGGS", 0xE879F9, BLIP_STYLE_NEUTRAL, 0),
+        ("easter_eggs",        "EASTER EGGS", 0xE879F9, BLIP_STYLE_COLLECTIBLE, 0),
     ]),
     ("vehicles_cat", "VEÍCULOS", 0x60A5FA, []),
 ]
@@ -69,18 +67,18 @@ ICON_TO_STYLE_SPRITE = [
     ("race",          BLIP_STYLE_PICKUP,      0),
     ("card",          BLIP_STYLE_COLLECTIBLE, 0),
     ("collect",       BLIP_STYLE_COLLECTIBLE, 0),
-    ("easter_egg",    BLIP_STYLE_NEUTRAL,     0),
+    ("easter_egg",    BLIP_STYLE_COLLECTIBLE, 0),
     ("watch",         BLIP_STYLE_COLLECTIBLE, 0),
-    ("atm",           BLIP_STYLE_FRIENDLY,    0),
+    ("atm",           BLIP_STYLE_PICKUP,      0),
     ("bank",          BLIP_STYLE_ENEMY,       0),
     ("jewelry",       BLIP_STYLE_ENEMY,       0),
     ("pawn",          BLIP_STYLE_ENEMY,       0),
     ("safe",          BLIP_STYLE_ENEMY,       0),
-    ("ammu",          BLIP_STYLE_FRIENDLY,    0),
-    ("gun",           BLIP_STYLE_FRIENDLY,    0),
+    ("ammu",          BLIP_STYLE_PICKUP,      0),
+    ("gun",           BLIP_STYLE_PICKUP,      0),
     ("weapon",        BLIP_STYLE_ENEMY,       0),
-    ("bar",           BLIP_STYLE_FRIENDLY,    0),
-    ("club",          BLIP_STYLE_FRIENDLY,    0),
+    ("bar",           BLIP_STYLE_PICKUP,      0),
+    ("club",          BLIP_STYLE_PICKUP,      0),
     ("garage",        BLIP_STYLE_COP,         0),
     ("boat",          BLIP_STYLE_COP,         0),
     ("plane",         BLIP_STYLE_COP,         0),
@@ -89,7 +87,7 @@ ICON_TO_STYLE_SPRITE = [
     ("car",           BLIP_STYLE_COP,         0),
     ("photo",         BLIP_STYLE_COLLECTIBLE, 0),
     ("waink",         BLIP_STYLE_COLLECTIBLE, 0),
-    ("keypad",        BLIP_STYLE_FRIENDLY,    0),
+    ("keypad",        BLIP_STYLE_PICKUP,      0),
     ("mission",       BLIP_STYLE_PICKUP,      0),
 ]
 
@@ -236,7 +234,7 @@ def main():
                 else:
                     sec_key = "other"
                     gcolor = 0x94A3B8
-                    gstyle = BLIP_STYLE_NEUTRAL
+                    gstyle = BLIP_STYLE_COLLECTIBLE
                     gsprite = 0
                 group_info[gkey] = {
                     "section_key": sec_key,

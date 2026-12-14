@@ -171,13 +171,13 @@ void syncBlipsStep(float px, float py, bool allowToast) {
             const auto& m = db.markers[mi];
             const auto& cat = db.categories[m.catIdx];
             bool isPinned = (mi == pinnedIdx);
-            Hash style = isPinned ? static_cast<Hash>(0xFAAB68A9u) : static_cast<Hash>(cat.styleHash);
+            Hash style = isPinned ? static_cast<Hash>(0xDE4F6F5Cu) : static_cast<Hash>(cat.styleHash);
             int b = MAP::BLIP_ADD_FOR_COORDS(style, Vector3{m.x, m.y, m.z, 0.0f});
             if (b != 0) {
                 if (cat.spriteHash != 0) {
                     HUD::SET_BLIP_SPRITE(b, static_cast<Hash>(cat.spriteHash), TRUE);
                 }
-                HUD::SET_BLIP_SCALE(b, isPinned ? std::max(blipScale * 1.35f, 1.25f) : blipScale);
+                HUD::SET_BLIP_SCALE(b, isPinned ? std::max(blipScale * 1.35f, 1.5f) : blipScale);
                 g_activeBlips[mi] = b;
             }
             if (g_diagRemainingForBatch > 0) {
